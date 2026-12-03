@@ -1,12 +1,12 @@
 bibentry(
   bibtype = "Misc",
+  key     = "martin2026raocor",
   title   = "Rao's score tests on correlation matrices",
-  author  = c(person("Nirian", "Martin"), person("Elena", "Almaraz")),
+  author  = c(person(given = "Nirian", family = "Martin"),
+              person(given = "Elena", family = "Almaraz")),
   year    = "2026",
-  eprint  = "2012.14238",
-  archivePrefix = "arXiv",
+  note    = "arXiv:2012.14238",
   doi     = "10.48550/arXiv.2012.14238",
-  textVersion = paste("Martin, N. and Almaraz, E. (2026).",
-                      "Rao's score tests on correlation matrices.",
-                      "arXiv:2012.14238.")
+  url     = "https://arxiv.org/abs/2012.14238",
+  header  = "To cite betascoreCor in publications use:"
 )
