@@ -1,0 +1,30 @@
+Package: betascoreCor
+Type: Package
+Title: Robust Rao's Score Tests on Correlation Matrices
+Version: 0.1.0
+Authors@R: person(given = "Nirian", family = "Martin",
+                  role = c("aut", "cre"), email = "nimartin@ucm.es")
+Description: Rao's beta-score tests for four hypotheses on the correlation
+    matrix of a multivariate normal distribution, a specified correlation
+    matrix, an equicorrelation with a fixed common coefficient, complete
+    uncorrelatedness and an equicorrelation with an unknown common
+    coefficient. The tests are built on the restricted minimum density power
+    divergence estimators, and a tuning parameter beta >= 0 balances
+    robustness and efficiency, the value beta = 0 giving the classical Rao's
+    score tests. Every test is reported together with the classical tests of
+    the same hypothesis (likelihood ratio, Bartlett, Jennrich, Lawley), so that
+    the effect of the tuning parameter can be seen at once. The test-statistics
+    can be traced as functions of beta, with a diagnostic of the root of the
+    estimating equations. The simulation results of the accompanying paper are
+    included. The methods are described in Martin and Almaraz (2026)
+    <doi:10.48550/arXiv.2012.14238>.
+License: GPL (>= 3)
+Encoding: UTF-8
+Depends: R (>= 4.0.0)
+Imports: stats, graphics, utils
+Suggests: testthat (>= 3.0.0), knitr, rmarkdown, HSAUR2
+VignetteBuilder: knitr
+URL: https://github.com/NMA-NMA-NMA/betascoreCor
+BugReports: https://github.com/NMA-NMA-NMA/betascoreCor/issues
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.1

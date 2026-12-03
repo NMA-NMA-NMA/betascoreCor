@@ -1,0 +1,100 @@
+---
+title: "Rao's beta-score tests on correlation matrices"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rao's beta-score tests on correlation matrices}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6, fig.height = 4,
+                      eval = requireNamespace("HSAUR2", quietly = TRUE))
+```
+
+The package computes the Rao's $\beta$-score tests of four hypotheses on the
+correlation matrix $\boldsymbol{R}$ of a multivariate normal distribution, a
+specified correlation matrix (`"specified"`), an equicorrelation with a fixed
+common coefficient (`"equi.fixed"`), complete uncorrelatedness
+(`"independence"`) and an equicorrelation with an unknown common coefficient
+(`"equi.unknown"`). The tests are built on the restricted minimum density power
+divergence estimators, and the tuning parameter $\beta\geq0$ balances robustness
+and efficiency; $\beta=0$ gives the classical Rao's score test. Every test is
+reported together with the classical tests of the same hypothesis, so that the
+effect of $\beta$ is seen at once.
+
+```{r}
+library(betascoreCor)
+```
+
+## The heptathlon data
+
+The heptathlon data of the 1988 Seoul Olympic Games record the results of
+$n=25$ athletes in $p=7$ events. The three running events are measured in
+seconds, so they are replaced by their negatives in order that a large value is
+a good result in every event. The hypothesis of interest is the equicorrelation
+with an unknown common coefficient, under which a single factor of general
+athletic ability loads equally on the seven events.
+
+```{r}
+data("heptathlon", package = "HSAUR2")
+X <- as.matrix(heptathlon[, 1:7])
+run <- c("hurdles", "run200m", "run800m")
+X[, run] <- -X[, run]
+```
+
+The classical test, $\beta=0$, and the robust one with $\beta=0.1$ are
+
+```{r}
+bctest(X, "equi.unknown", beta = 0)
+bctest(X, "equi.unknown", beta = 0.1)
+```
+
+Both reject the equicorrelation, but the strength of the evidence is very
+different, $82.40$ against $47.72$ on $20$ degrees of freedom. Below the robust
+test are printed the classical tests of the same hypothesis, the classical Rao's
+score test, the likelihood ratio test and the test of Lawley (1963), all of them
+built on the sample Pearson correlation matrix.
+
+## A single observation
+
+The last athlete in the final classification is far from the rest of the data,
+with a squared robust Mahalanobis distance of $60.45$ against $11.38$ for the
+second largest.
+Deleting this observation changes the classical test-statistic by more than forty per cent and
+leaves the robust one essentially unchanged.
+
+```{r}
+out <- which.min(heptathlon$score)
+bctest(X[-out, ], "equi.unknown", beta = 0, classical = FALSE)$statistic
+bctest(X[-out, ], "equi.unknown", beta = 0.1, classical = FALSE)$statistic
+```
+
+## The test-statistic as a function of the tuning parameter
+
+`bcpath()` computes the test-statistic over a grid of values of $\beta$. The
+steep descent from $\beta=0$ to $\beta=0.05$ shows that one observation is
+responsible for most of the evidence of the classical test, and from then on the
+curves with and without the athlete are indistinguishable.
+
+```{r}
+b <- c(seq(0, 0.1, by = 0.01), seq(0.125, 0.5, by = 0.025))
+full  <- bcpath(X, "equi.unknown", beta = b)
+clean <- bcpath(X[-out, ], "equi.unknown", beta = b)
+plot(full)
+lines(clean, lty = 2, pch = 1)
+legend("topright", c("all the athletes", "outlying athlete deleted"),
+       lty = c(1, 2), pch = c(16, 1), bty = "n")
+```
+
+The dotted line is the upper five per cent quantile of $\chi^2_{20}$. The price
+of the stability is small, since the asymptotic relative efficiency at
+$\beta=0.1$ and $p=7$ is
+
+```{r}
+bcare(0.1, p = 7)
+```
+
+The choice of $\beta$ and the diagnostic of the root are the subjects of the
+vignettes `vignette("choosing-beta", package = "betascoreCor")` and
+`vignette("root-diagnostics", package = "betascoreCor")`.

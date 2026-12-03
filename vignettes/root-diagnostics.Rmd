@@ -1,0 +1,76 @@
+---
+title: "The root of the estimating equations"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{The root of the estimating equations}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6, fig.height = 4)
+```
+
+```{r}
+library(betascoreCor)
+```
+
+## Why a diagnostic is needed
+
+For $\beta>0$ the objective function of the minimum density power divergence
+estimators is not bounded from below when the sample size is small, more
+precisely when $n<(1+\beta)^{p/2+1}/\beta$, so the estimator is not its global
+minimizer. It is the consistent root of the estimating equations, and this root
+is reached by a descent algorithm started at consistent values. `bcfit()` starts
+it at the classical values (means, standard deviations and Pearson
+correlations) and at the robust ones (medians, median absolute deviations and
+$\sin(\frac{\pi}{2}\tau_{ij})$, with $\tau_{ij}$ the Kendall coefficients), and
+takes the solution with the smallest value of the objective function.
+
+When both starts reach the same solution, the values of the objective function
+coincide up to the tolerance of the optimizer. When they differ, or the solution
+lies on the boundary of the parameter space, the root is not identified and the
+test-statistic is discarded. `bcfit()` reports this in `root.ok`, `bctest()`
+gives a warning, and `bcpath()` keeps a column with the outcome.
+
+```{r}
+set.seed(2)
+x <- bcsample(200, equimatrix(4, 0.5))
+f <- bcfit(x, "equi.unknown", beta = 0.2)
+f$all.objectives
+f$root.ok
+```
+
+## The heptathlon data
+
+The application of the paper shows the diagnostic at work in a sample with
+$n=25$ and $p=7$. The results over a grid of $\beta$ are stored in the package.
+
+```{r}
+hf <- bcsim("heptathlon_full")
+hf[hf$beta >= 0.45, c("beta", "statistic", "spread", "rho")]
+```
+
+Up to $\beta=0.525$ both starts reach the same solution, the spread being of the
+order of $10^{-10}$, and the estimate of the common correlation coefficient stays
+between $0.52$ and $0.56$. From $\beta=0.55$ onwards the spread jumps to
+$5.4\times10^{4}$ and beyond, the estimated coefficient moves away and the
+test-statistic collapses to values near zero. These test-statistics are not
+evidence in favour of the null hypothesis; they come from solutions that are not
+the consistent root, and the diagnostic discards them.
+
+```{r, eval = requireNamespace("HSAUR2", quietly = TRUE)}
+data("heptathlon", package = "HSAUR2")
+X <- as.matrix(heptathlon[, 1:7])
+run <- c("hurdles", "run200m", "run800m")
+X[, run] <- -X[, run]
+pth <- bcpath(X, "equi.unknown", beta = seq(0.4, 0.6, by = 0.05))
+pth
+```
+
+## Additional starting values
+
+Other starting values can be supplied with `extra.starts`, for instance an
+estimate from another robust method. The solution with the smallest value of the
+objective function is taken among all of them, so additional starts can only
+make the diagnostic stricter.
